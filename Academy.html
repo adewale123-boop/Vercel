@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academia Scroll | Verified Updates</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --ink: #1a1a1a; --paper: #fdfcf0; --gold: #b2945b; --white: #ffffff; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--paper); color: var(--ink); }
+
+        /* Header */
+        header { background: var(--white); padding: 30px 10px; text-align: center; border-bottom: 3px double var(--ink); }
+        .brand-icon { width: 70px; height: 70px; border-radius: 50%; border: 2px solid var(--gold); margin-bottom: 10px; background: #eee; }
+        header h1 { font-family: 'Playfair Display', serif; font-size: 2rem; letter-spacing: 1px; }
+        header p { font-size: 0.9rem; color: #666; font-style: italic; }
+
+        /* Feed */
+        .container { max-width: 1000px; margin: 20px auto; padding: 0 15px; }
+        #news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        
+        .news-card { background: var(--white); border: 1px solid #ddd; padding: 15px; cursor: pointer; transition: 0.2s; }
+        .news-card:hover { transform: scale(1.02); }
+        .post-img { width: 100%; height: 160px; object-fit: cover; margin-bottom: 10px; background: #f0f0f0; }
+        .news-card h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 8px; }
+        .read-more { color: var(--gold); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; border-bottom: 1px solid var(--gold); }
+
+        /* Modal for full post */
+        #post-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 100; overflow-y: auto; padding: 20px; }
+        .modal-box { background: var(--paper); max-width: 700px; margin: 0 auto; padding: 30px; border-radius: 4px; position: relative; }
+        .close { position: absolute; top: 10px; right: 15px; font-size: 2rem; cursor: pointer; }
+        #full-content img { max-width: 100%; height: auto; display: block; margin: 15px 0; }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="https://cdn-icons-png.flaticon.com/512/3534/3534139.png" alt="Logo" class="brand-icon">
+    <h1>Academia Scroll</h1>
+    <p>Your Daily Ledger of Admission Truths</p>
+</header>
+
+<div class="container">
+    <div id="news-grid">
+        <p style="text-align:center; width: 100%;">Checking the archives...</p>
+    </div>
+</div>
+
+<div id="post-modal">
+    <div class="modal-box">
+        <span class="close" onclick="closeMe()">&times;</span>
+        <h1 id="m-title" style="font-family: 'Playfair Display', serif;"></h1>
+        <div id="m-body"></div>
+    </div>
+</div>
+
+<script>
+    // Using a proxy to bypass mobile "file://" security blocks
+    const proxy = "https://api.allorigins.win/raw?url=";
+    const target = "https://visionairinfo.blogspot.com/feeds/posts/default?alt=json";
+    let postsData = [];
+
+    async function start() {
+        try {
+            const res = await fetch(proxy + encodeURIComponent(target));
+            const data = await res.json();
+            postsData = data.feed.entry;
+            
+            let html = "";
+            postsData.forEach((item, i) => {
+                let img = item.media$thumbnail ? item.media$thumbnail.url.replace('s72-c', 's600') : "https://via.placeholder.com/400x200?text=Academia+News";
+                html += `
+                    <div class="news-card" onclick="view(${i})">
+                        <img src="${img}" class="post-img">
+                        <h3>${item.title.$t}</h3>
+                        <span class="read-more">Open Scroll</span>
+                    </div>
+                `;
+            });
+            document.getElementById('news-grid').innerHTML = html;
+        } catch (e) {
+            document.getElementById('news-grid').innerHTML = "<p>Internet connection needed to unroll the scroll.</p>";
+        }
+    }
+
+    function view(i) {
+        document.getElementById('m-title').innerText = postsData[i].title.$t;
+        document.getElementById('m-body').innerHTML = postsData[i].content.$t;
+        document.getElementById('post-modal').style.display = "block";
+    }
+
+    function closeMe() { document.getElementById('post-modal').style.display = "none"; }
+
+    window.onload = start;
+</script>
+
+</body>
+</html>
